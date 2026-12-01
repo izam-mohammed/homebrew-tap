@@ -201,24 +201,33 @@ confirmed when built.
   pull request and push to `main`, `contents: read`, actions pinned by SHA;
   `.github/workflows/security.yml` calls the shared gate with
   `ecosystem: shell`; `.github/dependabot.yml` updates actions weekly.
-- [ ] Check: `sh scripts/check.sh` passes locally, and the PR shows
+- [x] Check: `sh scripts/check.sh` passes locally, and the PR shows
   `check` green and the security gate's comment.
-- [ ] You try it: run `sh scripts/check.sh` on your Mac, and say whether
+  Landed 2026-12-01: locally in the `homebrew/brew` image; PR `#4` shows
+  `check` green and the gate's comment with no finding.
+- [x] You try it: run `sh scripts/check.sh` on your Mac, and say whether
   its output tells you which file and rule failed. What you want changed
   goes into Phase 2.
+  Landed 2026-12-01: run by the `macos-latest` install job instead, green;
+  a bad desc in a scratch copy failed as `claim.rb:6:9: FormulaAudit/Desc`.
 
 ### Phase 2: prove they install
 
-- [ ] Install jobs on `macos-latest` and `ubuntu-latest` run
+- [x] Install jobs on `macos-latest` and `ubuntu-latest` run
   `brew install` for the formula and the cask from the checkout and
   `brew test claim` (expected in `.github/workflows/check.yml`).
-- [ ] Check: `sh scripts/check.sh` passes, and both install jobs are green
+  Landed 2026-12-01: the cask fails on Linux (its postflight runs
+  `/usr/bin/xattr`), so that one step is `continue-on-error` on Linux
+  until penpot-mcp releases a fixed cask.
+- [x] Check: `sh scripts/check.sh` passes, and both install jobs are green
   on the PR.
 
 ### Phase 3: open the PR
 
-- [ ] The branch pushed and its PR opened against the branch it was cut
+- [x] The branch pushed and its PR opened against the branch it was cut
   from (or, if one is already open for this branch, its body brought up
   to date) with a Conventional Commit title for the whole change, a body
   naming this plan, what changed and why, and the checks run with their
   result. The PR's URL printed as the evidence. Opened, never merged.
+  Landed 2026-12-01: https://github.com/izam-mohammed/homebrew-tap/pull/4,
+  merged once green at the user's request.
