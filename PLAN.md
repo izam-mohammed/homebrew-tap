@@ -7,7 +7,7 @@ when all its boxes are.
 
 ### Phase 1: the checks, one command, on every PR
 
-- [ ] `plans/01-quality-gates.md` - brew style and audit as one script,
+- [x] `plans/01-quality-gates.md` - brew style and audit as one script,
   the shared security gate, and install proofs on macOS and Linux.
 
 ### Phase 2: repository hygiene

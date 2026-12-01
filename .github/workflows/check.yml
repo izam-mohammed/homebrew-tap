@@ -1,0 +1,75 @@
+# Every formula and cask is styled and audited (scripts/check.sh), then
+# installed from this checkout and tested on macOS and Linux.
+name: check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # main
+      - name: style and audit
+        run: sh scripts/check.sh --online
+
+  install:
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: 1
+      HOMEBREW_NO_ANALYTICS: 1
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Links this checkout into Homebrew as izam-mohammed/tap, so installs
+      # below read these files, not the published tap.
+      - uses: Homebrew/actions/setup-homebrew@b4c226ae32acab42c7c2c0745ad224a1e9958022 # main
+      - name: tap is this checkout
+        run: |
+          set -eu
+          tap_dir=$(brew --repository izam-mohammed/tap)
+          [ "$(cd "$tap_dir" && pwd -P)" = "$(pwd -P)" ] || {
+            echo "::error::izam-mohammed/tap is $tap_dir, not this checkout"
+            exit 1
+          }
+      # The check job covers Linux; this proves the script on a Mac too.
+      - name: style and audit on macOS
+        if: runner.os == 'macOS'
+        run: sh scripts/check.sh
+      - name: install and test the formula
+        run: |
+          set -eu
+          brew trust --tap izam-mohammed/tap
+          brew install izam-mohammed/tap/claim
+          brew test izam-mohammed/tap/claim
+          claim --version
+      # Known failure on Linux: the generated postflight runs /usr/bin/xattr
+      # there (Homebrew 7.0.18), which does not exist. Fixed in penpot-mcp's
+      # .goreleaser.yaml, never here; drop continue-on-error once released.
+      - name: install the cask
+        continue-on-error: ${{ runner.os == 'Linux' }}
+        run: |
+          set -eu
+          brew install --cask izam-mohammed/tap/penpot-mcp
+          command -v penpot-mcp

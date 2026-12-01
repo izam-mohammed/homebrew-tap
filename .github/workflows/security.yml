@@ -1,0 +1,18 @@
+name: Security
+
+on:
+  pull_request:
+  schedule:
+    - cron: '17 3 * * 1'
+
+permissions: {}
+
+jobs:
+  scan:
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: izam-mohammed/.github/.github/workflows/security-scan.yml@136b1cb9efb0af7258f16c170282bd061e83de22 # main
+    with:
+      # no ruby pack in the gate; shell is the closest (scripts/check.sh)
+      ecosystem: shell
