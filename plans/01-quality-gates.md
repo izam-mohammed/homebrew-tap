@@ -172,6 +172,10 @@ confirmed when built.
 
 ## Follow-ups
 
+- Each row of the baseline in `docs/standards.md` is a fix in that app's
+  `.goreleaser.yaml` and a release; drop its skip in `scripts/check.sh`
+  (or the Linux `continue-on-error` in `check.yml`) once the new file
+  passes. The penpot-mcp cask does not install on Linux today.
 - Bot pushes land on `main` without a PR, so the check reports after
   publishing. Moving GoReleaser to open PRs is a change in each app's
   repository.
@@ -180,13 +184,20 @@ confirmed when built.
 
 ### Phase 1: the rough cut (needs you: try it)
 
-- [ ] What `brew style` and `brew audit --strict` say about the two files
+- [x] What `brew style` and `brew audit --strict` say about the two files
   today is recorded as the baseline in `docs/standards.md`.
-- [ ] `sh scripts/check.sh` taps the checkout and runs `brew style` and
+  Landed 2026-12-01: Homebrew 7.0.18, in the Docker image (no brew on
+  this machine); three style or audit rules and one Linux install failure,
+  all upstream. `brew style` on the tap also lints `scripts/check.sh`, so
+  the script names each formula and cask instead.
+- [x] `sh scripts/check.sh` taps the checkout and runs `brew style` and
   `brew audit --strict` on every formula and cask, exiting non-zero on a
   failure (expected in `scripts/check.sh`); rules the generated files fail
   today are excluded by name there, never fixed by hand.
-- [ ] `.github/workflows/check.yml` runs `sh scripts/check.sh` on every
+  Landed 2026-12-01: audit runs `--strict --skip-style`, since `--strict`
+  refuses `--except-cops`; Homebrew 7 needs the tap trusted, so the
+  script trusts its private `izam-check/tap` and takes it back on exit.
+- [x] `.github/workflows/check.yml` runs `sh scripts/check.sh` on every
   pull request and push to `main`, `contents: read`, actions pinned by SHA;
   `.github/workflows/security.yml` calls the shared gate with
   `ecosystem: shell`; `.github/dependabot.yml` updates actions weekly.
