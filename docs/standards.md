@@ -28,7 +28,7 @@ installs each formula and cask from the checkout on macOS and Linux.
 | Audit | `brew audit --strict --skip-style` | skips in `scripts/check.sh` | `sh scripts/check.sh --online` | no problem outside the skips; urls and homepages answer |
 | Install test | `brew install` and the formula's `test do` | `.github/workflows/check.yml` `install` | CI only | formula installs and `brew test claim` passes on macOS and Linux; cask installs on macOS |
 | Secret scan | gitleaks, shared gate (blocking) | `.github/workflows/security.yml` | CI only | no secret in the tree |
-| Workflow and code scan | zizmor, semgrep, shellcheck, shared gate (reporting) | `.github/workflows/security.yml`, `ecosystem: shell` | CI only | findings reported on the PR |
+| Workflow and code scan | zizmor, semgrep, shellcheck, shared gate (reporting) | `.github/workflows/security.yml`, `ecosystem: shell` | CI only | findings reported in the run summary |
 | Dependency audit | not applicable | | | no dependencies: formulae point at release archives with sha256 |
 
 ## Baseline, 2026-12-01 (Homebrew 7.0.18)
@@ -68,8 +68,9 @@ No program code, so no unit tests and no coverage floor. A formula's
 - `check.yml`: `check` (the script, `--online`) then `install` on
   `macos-latest` and `ubuntu-latest`. Runs on pull requests and pushes to
   `main`; the repository is public, so GitHub-hosted runners.
-- `security.yml`: the shared gate from `izam-mohammed/.github`, on pull
-  requests and weekly.
+- `release.yml`: on a `v*` tag, the shared gate from `izam-mohammed/.github`,
+  then the GitHub release.
+- `security.yml`: the same gate, run by hand.
 - `dependabot.yml`: weekly grouped `github-actions` updates.
 
 ## Decided
